@@ -4,51 +4,49 @@ import time
 switch = Pin(0, Pin.IN, Pin.PULL_DOWN)
 led = Pin(1, Pin.OUT)
 
-debounce_ms = 50
-button_was_pressed = False
+# Initial states
+button_state = False
 last_read = switch.value()
+stable_read = last_read
 last_change_ms = time.ticks_ms()
-led_state = False
+
+debounce_ms = 50
 
 def judge_button_state():
-    global button_was_pressed, last_read, last_change_ms
+    global button_state, last_read, last_change_ms, stable_read
 
     now = time.ticks_ms()
-    button_read = switch.value()
+    reading = switch.value()
 
-    if button_read != last_read:
-        last_read = button_read
+    # Detect changes in raw button input
+    if reading != last_read:
         last_change_ms = now
+        last_read = reading
 
-    if time.ticks_diff(now, last_change_ms) < debounce_ms:
-        return None
+    # Accept change only after debounce
+    if time.ticks_diff(now, last_change_ms) >= debounce_ms:
 
-    if button_read == 1:
-        button_was_pressed = True
-        return "PRESSED"
+        if reading != stable_read:
+            previous_state = stable_read
+            stable_read = reading
 
-    if button_was_pressed:
-        button_was_pressed = False
-        return "RELEASED"
+            # Toggle only on ON -> OFF transition
+            if previous_state == 1 and stable_read == 0:
+                button_state = not button_state
+                print("Button State:", "ON" if button_state else "OFF")
 
-    return "RELEASED_IDLE"
+    return "ON" if button_state else "OFF"
 
-
-def set_led_from_button_state(button_state):
-    global led_state
-
-    if button_state == "RELEASED":
-        led_state = not led_state
-        led.value(led_state)
-        print("Switch status:", "ON" if led_state else "OFF")
-
+# Main program
 try:
     while True:
-        button_state = judge_button_state()
-        set_led_from_button_state(button_state)
+        state = judge_button_state()
+        led.value(1 if state == "ON" else 0)
         time.sleep_ms(10)
+
 except KeyboardInterrupt:
     print("Program stopped by user.")
+
 finally:
-    led.off()
     print("Exiting program.")
+    led.off()
