@@ -1,4 +1,6 @@
 {
+    "micropico.manualComDevice": "/dev/tty.usbmodem1301",
+    "micropico.autoConnect": true,
     "python.languageServer": "Pylance",
     "python.analysis.typeCheckingMode": "basic",
     "python.analysis.diagnosticSeverityOverrides": {

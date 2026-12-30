@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Soft Switch</title>
+    <style>
+        body {
+            text-align: center;
+            font-family: Arial, sans-serif;
+            margin-top: 50px;
+        }
+        button {
+            padding: 20px 40px;
+            font-size: 20px;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+        }
+        .on {
+            background-color: green;
+        }
+        .off {
+            background-color: red;
+        }
+    </style>
+</head>
+<body>
+    <h2>MicroPython Soft Switch</h2>
+    <h3>Current State: {{STATE}}</h3>
+    <form action="/on" method="GET">
+        <button class="on">ON</button>
+    </form>
+    <br>
+    <form action="/off" method="GET">
+        <button class="off">OFF</button>
+    </form>
+</body>
+</html>
